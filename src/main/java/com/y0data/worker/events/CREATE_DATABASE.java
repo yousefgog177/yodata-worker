@@ -1,16 +1,17 @@
 package com.y0data.worker.events;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
+import java.io.FileWriter;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.util.HashMap;
-import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component
 public class CREATE_DATABASE {
@@ -65,7 +66,7 @@ public class CREATE_DATABASE {
             // Create details.json with database metadata
             // Hash the token for security - it will be stored encrypted
             String hashedToken = passwordEncoder.encode(token);
-            
+
             Map<String, Object> details = new HashMap<>();
             details.put("databaseId", databaseId);
             details.put("planID", planID);

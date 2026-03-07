@@ -1,17 +1,18 @@
 package com.y0data.worker.events;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
+import java.io.FileWriter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component
 public class CREATE_ACCESS {
@@ -79,7 +80,7 @@ public class CREATE_ACCESS {
 
                 // Check if token matches - support both hashed (new) and plain (old) tokens for backward compatibility
                 boolean isValidToken = false;
-                
+
                 // Check if stored token is hashed (BCrypt hashes start with $2a$, $2b$, or $2y$)
                 if (storedToken.startsWith("$2a$") || storedToken.startsWith("$2b$") || storedToken.startsWith("$2y$")) {
                     // New version: stored token is hashed, compare using BCrypt

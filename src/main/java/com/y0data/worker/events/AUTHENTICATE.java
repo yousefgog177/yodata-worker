@@ -134,7 +134,7 @@ public class AUTHENTICATE {
 
             // Check if token matches - support both hashed (new) and plain (old) tokens for backward compatibility
             boolean isValidToken = false;
-            
+
             // Check if stored token is hashed (BCrypt hashes start with $2a$, $2b$, or $2y$)
             if (storedToken.startsWith("$2a$") || storedToken.startsWith("$2b$") || storedToken.startsWith("$2y$")) {
                 // New version: stored token is hashed, compare using BCrypt
