@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -14,6 +15,7 @@ public class DELETE_ACCESS {
 
     private static final Logger log = LoggerFactory.getLogger(DELETE_ACCESS.class);
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @Value("${data.directory:./y0data-storage}")
     private String BASE_PATH;
@@ -49,9 +51,19 @@ public class DELETE_ACCESS {
             Map<String, Object> details = objectMapper.readValue(detailsFile, Map.class);
             String storedToken = (String) details.get("token");
 
-            log.info("[GET_ACCESS_LIST] Comparing tokens - Request: '{}', Stored: '{}'", token, storedToken);
+            log.info("[DELETE_ACCESS] Comparing tokens - Request: '{}', Stored: '{}'", token, storedToken);
 
-            if (storedToken == null || !token.equals(storedToken)) {
+            // Check if token matches - support both hashed (new) and plain (old) tokens for backward compatibility
+            boolean isValidToken = false;
+            if (storedToken != null) {
+                if (storedToken.startsWith("$2a$") || storedToken.startsWith("$2b$") || storedToken.startsWith("$2y$")) {
+                    isValidToken = passwordEncoder.matches(token, storedToken);
+                } else {
+                    isValidToken = token.equals(storedToken);
+                }
+            }
+
+            if (!isValidToken) {
                 return Map.of("success", false, "error", "Invalid token");
             }
 

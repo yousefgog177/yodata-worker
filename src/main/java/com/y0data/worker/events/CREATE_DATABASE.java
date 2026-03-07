@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.io.File;
@@ -20,6 +21,7 @@ public class CREATE_DATABASE {
     private String BASE_PATH;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public Map<String, Object> handle(Map<String, Object> message) {
         try {
@@ -61,10 +63,13 @@ public class CREATE_DATABASE {
             }
 
             // Create details.json with database metadata
+            // Hash the token for security - it will be stored encrypted
+            String hashedToken = passwordEncoder.encode(token);
+            
             Map<String, Object> details = new HashMap<>();
             details.put("databaseId", databaseId);
             details.put("planID", planID);
-            details.put("token", token);
+            details.put("token", hashedToken);  // Store hashed token
             details.put("createdAt", System.currentTimeMillis());
             details.put("status", "active");
 

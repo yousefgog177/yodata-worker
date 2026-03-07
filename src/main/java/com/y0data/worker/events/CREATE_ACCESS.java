@@ -72,7 +72,26 @@ public class CREATE_ACCESS {
                 Map<String, Object> details = objectMapper.readValue(detailsFile, Map.class);
                 String storedToken = (String) details.get("token");
 
-                if (storedToken == null || !storedToken.equals(token)) {
+                if (storedToken == null) {
+                    log.warn("No token found in database details");
+                    return createErrorResponse("Invalid database token");
+                }
+
+                // Check if token matches - support both hashed (new) and plain (old) tokens for backward compatibility
+                boolean isValidToken = false;
+                
+                // Check if stored token is hashed (BCrypt hashes start with $2a$, $2b$, or $2y$)
+                if (storedToken.startsWith("$2a$") || storedToken.startsWith("$2b$") || storedToken.startsWith("$2y$")) {
+                    // New version: stored token is hashed, compare using BCrypt
+                    isValidToken = passwordEncoder.matches(token, storedToken);
+                    log.debug("Validating against hashed token");
+                } else {
+                    // Old version: stored token is plain text, compare directly
+                    isValidToken = token.equals(storedToken);
+                    log.debug("Validating against plain token (old version)");
+                }
+
+                if (!isValidToken) {
                     log.warn("Invalid token for database: {}", databaseId);
                     return createErrorResponse("Invalid database token");
                 }
